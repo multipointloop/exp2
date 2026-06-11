@@ -1,0 +1,882 @@
+/* ============================================
+   音乐在线播放器 - 样式表
+   黄政源 24215220132
+   ============================================ */
+
+/* --- CSS变量 --- */
+:root {
+    --primary: #ec4141;
+    --primary-light: #ff6b6b;
+    --bg-dark: rgba(20, 20, 30, 0.92);
+    --bg-card: rgba(255, 255, 255, 0.08);
+    --bg-card-hover: rgba(255, 255, 255, 0.14);
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.7);
+    --text-muted: rgba(255, 255, 255, 0.45);
+    --border: rgba(255, 255, 255, 0.12);
+    --shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+    --radius: 18px;
+    --radius-sm: 10px;
+    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- 基础重置 --- */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* --- 背景层 --- */
+.bg-layer {
+    position: fixed;
+    top: -20px; left: -20px; right: -20px; bottom: -20px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(20px) brightness(0.55);
+    z-index: -2;
+    transition: background-image 1s ease-in-out;
+}
+
+.bg-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.1) 100%);
+    z-index: -1;
+}
+
+/* --- 主播放器容器 --- */
+.player-wrapper {
+    width: 820px;
+    max-width: 95vw;
+    background: var(--bg-dark);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.05);
+    overflow: hidden;
+    animation: fadeInUp 0.6s ease-out;
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- 顶部标题栏 --- */
+.player-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    font-size: 24px;
+}
+
+.logo-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 1px;
+}
+
+.header-right .student-info {
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.08);
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    letter-spacing: 0.5px;
+}
+
+/* --- 主体内容区 --- */
+.player-body {
+    display: flex;
+    padding: 30px 28px 20px;
+    gap: 36px;
+    align-items: center;
+}
+
+/* --- 唱片展示区 --- */
+.record-section {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.record-container {
+    position: relative;
+    width: 240px;
+    height: 240px;
+}
+
+/* 唱片圆盘 */
+.record-disc {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    overflow: hidden;
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.5), 0 0 0 8px rgba(0, 0, 0, 0.7), 0 0 0 12px rgba(50, 50, 50, 0.6), 0 0 0 14px rgba(0, 0, 0, 0.5);
+    animation: discRotate 8s linear infinite;
+    z-index: 2;
+}
+
+.record-disc.paused {
+    animation-play-state: paused;
+}
+
+.record-disc img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* 唱片中心圆 */
+.record-disc::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #333 0%, #1a1a1a 40%, #000 100%);
+    border: 3px solid #444;
+    z-index: 3;
+}
+
+@keyframes discRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* 唱臂 */
+.tonearm {
+    position: absolute;
+    top: -30px;
+    right: -20px;
+    width: 120px;
+    height: 60px;
+    transform-origin: right top;
+    transform: rotate(-25deg);
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    z-index: 5;
+}
+
+.tonearm.playing {
+    transform: rotate(-8deg);
+}
+
+.tonearm-pivot {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #888 0%, #444 100%);
+    border: 2px solid #555;
+}
+
+.tonearm-arm {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 100px;
+    height: 4px;
+    background: linear-gradient(to left, #999, #666);
+    border-radius: 2px;
+    transform-origin: right center;
+    transform: rotate(-15deg);
+}
+
+.tonearm-head {
+    position: absolute;
+    top: 0px;
+    left: 8px;
+    width: 12px;
+    height: 20px;
+    background: linear-gradient(to bottom, #aaa, #777);
+    border-radius: 3px;
+    transform: rotate(-15deg);
+}
+
+/* MV切换按钮 */
+.mv-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all var(--transition);
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.mv-toggle:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--primary-light);
+    color: var(--text-primary);
+}
+
+.mv-toggle img {
+    width: 18px;
+    height: 18px;
+    filter: brightness(0) invert(1);
+    opacity: 0.7;
+}
+
+.mv-toggle:hover img {
+    opacity: 1;
+}
+
+/* --- 控制区域 --- */
+.control-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+/* 歌曲信息 */
+.song-info {
+    text-align: center;
+}
+
+.song-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.song-artist {
+    font-size: 15px;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+}
+
+/* --- 进度条 --- */
+.progress-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.time-current, .time-total {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    font-family: 'Consolas', 'SF Mono', 'Monaco', monospace;
+    min-width: 40px;
+}
+
+.time-current { text-align: right; }
+.time-total { text-align: left; }
+
+.progress-bar {
+    flex: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+    transition: height var(--transition);
+}
+
+.progress-bar:hover {
+    height: 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--primary), var(--primary-light));
+    border-radius: 3px;
+    width: 0%;
+    position: relative;
+    transition: width 0.1s linear;
+}
+
+.progress-thumb {
+    position: absolute;
+    top: 50%;
+    right: -7px;
+    transform: translate(50%, -50%) scale(0);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    transition: transform 0.15s ease;
+    pointer-events: none;
+}
+
+.progress-bar:hover .progress-thumb {
+    transform: translate(50%, -50%) scale(1);
+}
+
+/* --- 控制按钮 --- */
+.controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.ctrl-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition);
+    position: relative;
+}
+
+.ctrl-btn img {
+    width: 28px;
+    height: 28px;
+    filter: brightness(0) invert(1);
+    opacity: 0.75;
+    transition: all var(--transition);
+}
+
+.ctrl-btn:hover img {
+    opacity: 1;
+    filter: brightness(0) invert(1);
+}
+
+/* 播放按钮放大 */
+.play-btn {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--primary), #e84545);
+    box-shadow: 0 4px 20px rgba(236, 65, 65, 0.4);
+}
+
+.play-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 28px rgba(236, 65, 65, 0.55);
+}
+
+.play-btn:active {
+    transform: scale(0.95);
+}
+
+.play-btn img {
+    width: 24px;
+    height: 24px;
+    opacity: 1;
+    filter: brightness(0) invert(1);
+}
+
+/* 模式按钮激活 */
+.mode-btn.active img {
+    filter: brightness(0) invert(1);
+    opacity: 1;
+}
+
+.mode-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--primary);
+    opacity: 0;
+    transition: opacity var(--transition);
+}
+
+.mode-btn:not([data-mode="1"])::after {
+    opacity: 1;
+}
+
+/* --- 音量控制 --- */
+.volume-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.volume-btn img {
+    width: 22px;
+    height: 22px;
+}
+
+.volume-slider {
+    width: 100px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+}
+
+.volume-slider:hover {
+    height: 6px;
+}
+
+.volume-fill {
+    height: 100%;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 3px;
+    width: 70%;
+}
+
+.volume-thumb {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translate(50%, -50%) scale(0);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.15s ease;
+    pointer-events: none;
+}
+
+.volume-slider:hover .volume-thumb {
+    transform: translate(50%, -50%) scale(1);
+}
+
+/* --- 背景切换器 --- */
+.bg-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.bg-label {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.bg-dots {
+    display: flex;
+    gap: 8px;
+}
+
+.bg-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all var(--transition);
+    border: 2px solid transparent;
+}
+
+.bg-dot.active {
+    background: var(--primary);
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 10px rgba(236, 65, 65, 0.4);
+    transform: scale(1.3);
+}
+
+.bg-dot:hover {
+    background: rgba(255, 255, 255, 0.6);
+}
+
+/* --- 底部 --- */
+.player-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 28px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    background: rgba(0, 0, 0, 0.15);
+}
+
+/* ============================================
+   播放列表面板（侧边滑出）
+   ============================================ */
+.playlist-panel {
+    position: fixed;
+    top: 0;
+    right: -380px;
+    width: 380px;
+    height: 100vh;
+    background: rgba(25, 25, 38, 0.97);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-left: 1px solid var(--border);
+    z-index: 100;
+    transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -4px 0 40px rgba(0, 0, 0, 0.5);
+}
+
+.playlist-panel.open {
+    right: 0;
+}
+
+.playlist-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 99;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+.playlist-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.playlist-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.playlist-header h3 {
+    color: var(--text-primary);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.playlist-close {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 22px;
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition);
+}
+
+.playlist-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+.playlist-items {
+    list-style: none;
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px 0;
+}
+
+.playlist-items::-webkit-scrollbar {
+    width: 4px;
+}
+
+.playlist-items::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+.playlist-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 24px;
+    cursor: pointer;
+    transition: all var(--transition);
+    border-left: 3px solid transparent;
+}
+
+.playlist-item:hover {
+    background: var(--bg-card-hover);
+}
+
+.playlist-item.active {
+    background: rgba(236, 65, 65, 0.15);
+    border-left-color: var(--primary);
+}
+
+.playlist-item-index {
+    font-size: 13px;
+    color: var(--text-muted);
+    min-width: 20px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.playlist-item.active .playlist-item-index {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.playlist-item-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.playlist-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.playlist-item-title {
+    font-size: 14px;
+    color: var(--text-primary);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.playlist-item-artist {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.playlist-item-playing {
+    color: var(--primary);
+    font-size: 16px;
+    display: none;
+}
+
+.playlist-item.active .playlist-item-playing {
+    display: block;
+}
+
+/* ============================================
+   MV视频弹窗
+   ============================================ */
+.mv-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+.mv-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.mv-container {
+    width: 800px;
+    max-width: 92vw;
+    background: rgba(20, 20, 30, 0.95);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    transform: scale(0.9);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mv-overlay.open .mv-container {
+    transform: scale(1);
+}
+
+.mv-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.mv-header h3 {
+    color: var(--text-primary);
+    font-size: 16px;
+}
+
+.mv-close {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 22px;
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition);
+}
+
+.mv-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+#mvVideo {
+    width: 100%;
+    display: block;
+    background: #000;
+    max-height: 60vh;
+}
+
+/* ============================================
+   响应式设计
+   ============================================ */
+@media (max-width: 768px) {
+    .player-wrapper {
+        width: 98vw;
+        border-radius: 16px;
+    }
+
+    .player-body {
+        flex-direction: column;
+        padding: 20px 16px;
+        gap: 20px;
+    }
+
+    .record-container {
+        width: 180px;
+        height: 180px;
+    }
+
+    .record-disc {
+        width: 160px;
+        height: 160px;
+        top: 10px;
+        left: 10px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), 0 0 0 5px rgba(0, 0, 0, 0.7), 0 0 0 8px rgba(50, 50, 50, 0.6), 0 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .tonearm {
+        display: none;
+    }
+
+    .controls {
+        gap: 10px;
+    }
+
+    .play-btn {
+        width: 48px;
+        height: 48px;
+    }
+
+    .ctrl-btn img {
+        width: 22px;
+        height: 22px;
+    }
+
+    .playlist-panel {
+        width: 100vw;
+        right: -100vw;
+    }
+
+    .song-title {
+        font-size: 20px;
+    }
+
+    .player-header {
+        padding: 12px 16px;
+    }
+
+    .header-right .student-info {
+        font-size: 11px;
+        padding: 4px 10px;
+    }
+
+    .volume-slider {
+        width: 70px;
+    }
+}
+
+@media (max-width: 400px) {
+    .controls {
+        gap: 6px;
+    }
+
+    .ctrl-btn img {
+        width: 18px;
+        height: 18px;
+    }
+
+    .play-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .play-btn img {
+        width: 18px;
+        height: 18px;
+    }
+
+    .record-container {
+        width: 140px;
+        height: 140px;
+    }
+
+    .record-disc {
+        width: 120px;
+        height: 120px;
+    }
+}

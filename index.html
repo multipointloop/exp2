@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 音乐在线播放器 - 黄政源 24215220132</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 背景层 -->
+    <div class="bg-layer" id="bgLayer"></div>
+    <div class="bg-overlay"></div>
+
+    <!-- 主播放器容器 -->
+    <div class="player-wrapper">
+        <!-- 顶部标题栏 -->
+        <div class="player-header">
+            <div class="header-left">
+                <span class="logo-icon">🎵</span>
+                <span class="logo-text">音乐播放器</span>
+            </div>
+            <div class="header-right">
+                <span class="student-info">黄政源 | 24215220132</span>
+            </div>
+        </div>
+
+        <!-- 主体内容区 -->
+        <div class="player-body">
+            <!-- 左侧：唱片展示区 -->
+            <div class="record-section">
+                <div class="record-container" id="recordContainer">
+                    <!-- 唱片背景圆盘 -->
+                    <div class="record-disc" id="recordDisc">
+                        <img src="实验2-音乐播放网站所用素材/实验2-音乐播放网站所用素材/img/record0.jpg" alt="唱片" id="recordImg">
+                    </div>
+                    <!-- 唱臂 -->
+                    <div class="tonearm" id="tonearm">
+                        <div class="tonearm-pivot"></div>
+                        <div class="tonearm-arm"></div>
+                        <div class="tonearm-head"></div>
+                    </div>
+                </div>
+                <!-- MV模式切换按钮 -->
+                <div class="mv-toggle" id="mvToggle" title="切换MV模式">
+                    <img src="实验2-音乐播放网站所用素材/实验2-音乐播放网站所用素材/img/MV.png" alt="MV">
+                    <span>MV</span>
+                </div>
+            </div>
+
+            <!-- 右侧：信息与控制区 -->
+            <div class="control-section">
+                <!-- 歌曲信息 -->
+                <div class="song-info">
+                    <h2 class="song-title" id="songTitle">晴天</h2>
+                    <p class="song-artist" id="songArtist">周杰伦</p>
+                </div>
+
+                <!-- 播放进度条 -->
+                <div class="progress-area">
+                    <span class="time-current" id="currentTime">00:00</span>
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress-fill" id="progressFill"></div>
+                        <div class="progress-thumb" id="progressThumb"></div>
+                    </div>
+                    <span class="time-total" id="totalTime">00:00</span>
+                </div>
+
+                <!-- 控制按钮组 -->
+                <div class="controls">
+                    <!-- 播放模式 -->
+                    <button class="ctrl-btn mode-btn" id="modeBtn" title="播放模式">
+                        <img src="实验2-音乐播放网站所用素材/实验2-音乐播放网站所用素材/img/mode1.png" alt="模式" id="modeIcon">
+                    </button>
+
+                    <!-- 上一首 -->
+                    <button class="ctrl-btn prev-btn" id="prevBtn" title="上一首">
+                        <img src="实验2-音乐播放网站所用素材/实验2-音乐播放网站所用素材/img/上一首.png" alt="上一首">
+                    </button>
+
+                    <!-- 播放/暂停 -->
+                    <button class="ctrl-btn play-btn" id="playBtn" title="播放/暂停">
+                        <img src="实验2-音乐播放网站所用素材/实验2-音乐播放网站所用素材/img/暂停.png" alt="暂停" id="playIcon">
+                    </button>
+
+                    <!-- 下一首 -->
+                    <button class="ctrl-btn next-btn" id="nextBtn" title="下一首">
+                        <img src="实验2-音乐播放网站所用素材/实验2-音乐播放网站所用素材/img/下一首.png" alt="下一首">
+                    </button>
+
+                    <!-- 播放列表 -->
+                    <button class="ctrl-btn list-btn" id="listBtn" title="播放列表">
+                        <img src="实验2-音乐播放网站所用素材/实验2-音乐播放网站所用素材/img/列表.png" alt="列表">
+                    </button>
+                </div>
+
+                <!-- 音量控制 -->
+                <div class="volume-area">
+                    <button class="ctrl-btn volume-btn" id="muteBtn" title="静音">
+                        <img src="实验2-音乐播放网站所用素材/实验2-音乐播放网站所用素材/img/音量.png" alt="音量" id="volumeIcon">
+                    </button>
+                    <div class="volume-slider" id="volumeSlider">
+                        <div class="volume-fill" id="volumeFill"></div>
+                        <div class="volume-thumb" id="volumeThumb"></div>
+                    </div>
+                </div>
+
+                <!-- 背景切换 -->
+                <div class="bg-switcher">
+                    <span class="bg-label">背景：</span>
+                    <div class="bg-dots" id="bgDots">
+                        <span class="bg-dot active" data-index="0"></span>
+                        <span class="bg-dot" data-index="1"></span>
+                        <span class="bg-dot" data-index="2"></span>
+                        <span class="bg-dot" data-index="3"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部学生信息 -->
+        <div class="player-footer">
+            <span>广东东软学院 · Web编程技术实验二</span>
+            <span>黄政源 &copy; 2026</span>
+        </div>
+    </div>
+
+    <!-- 播放列表面板（侧边滑出） -->
+    <div class="playlist-panel" id="playlistPanel">
+        <div class="playlist-header">
+            <h3>📋 播放列表</h3>
+            <button class="playlist-close" id="playlistClose">✕</button>
+        </div>
+        <ul class="playlist-items" id="playlistItems">
+            <!-- JS动态生成 -->
+        </ul>
+    </div>
+    <div class="playlist-overlay" id="playlistOverlay"></div>
+
+    <!-- MV视频层 -->
+    <div class="mv-overlay" id="mvOverlay">
+        <div class="mv-container">
+            <div class="mv-header">
+                <h3 id="mvTitle">🎬 MV播放</h3>
+                <button class="mv-close" id="mvClose">✕</button>
+            </div>
+            <video id="mvVideo" controls>
+                您的浏览器不支持视频标签。
+            </video>
+        </div>
+    </div>
+
+    <!-- 音频元素 -->
+    <audio id="audioPlayer"></audio>
+
+    <script src="js/player.js"></script>
+</body>
+</html>
